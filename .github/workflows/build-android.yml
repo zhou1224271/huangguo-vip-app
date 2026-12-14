@@ -22,11 +22,31 @@ jobs:
 
       - name: Generate local.properties
         run: |
-          FLUTTER_BIN="$(which flutter)"
-          FLUTTER_SDK_DIR="$(dirname "$(dirname "$(readlink -f "$FLUTTER_BIN")")")"
+          set -e
+          FLUTTER_BIN="$(command -v flutter || true)"
+          FLUTTER_SDK_DIR=""
+
+          if [ -n "$FLUTTER_BIN" ]; then
+            RESOLVED_BIN="$(readlink -f "$FLUTTER_BIN" 2>/dev/null || echo "$FLUTTER_BIN")"
+            CANDIDATE_DIR="$(cd "$(dirname "$RESOLVED_BIN")/.." && pwd)"
+            if [ -d "$CANDIDATE_DIR/packages/flutter_tools" ]; then
+              FLUTTER_SDK_DIR="$CANDIDATE_DIR"
+            fi
+          fi
+
+          if [ -z "$FLUTTER_SDK_DIR" ] && [ -n "${FLUTTER_ROOT:-}" ] && [ -d "$FLUTTER_ROOT/packages/flutter_tools" ]; then
+            FLUTTER_SDK_DIR="$FLUTTER_ROOT"
+          fi
+
+          if [ -z "$FLUTTER_SDK_DIR" ]; then
+            echo "Failed to locate valid Flutter SDK directory" >&2
+            exit 1
+          fi
+
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
           mkdir -p android
           printf "flutter.sdk=%s\nsdk.dir=%s\n" "$FLUTTER_SDK_DIR" "$SDK_DIR" > android/local.properties
+          ls -la android/local.properties
           cat android/local.properties
 
       - run: flutter build apk --release
