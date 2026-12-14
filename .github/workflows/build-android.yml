@@ -52,10 +52,7 @@ jobs:
       - name: Build with Gradle and list build directory
         run: |
           set -e
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleRelease --warning-mode=summary
-          cd ..
+          gradle assembleRelease -p android --warning-mode=summary
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
           echo "=== APK files under android ==="
