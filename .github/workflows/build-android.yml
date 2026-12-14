@@ -49,14 +49,22 @@ jobs:
           ls -la android/local.properties
           cat android/local.properties
 
-      - run: flutter build apk --release --android-skip-build-dependency-validation
-
-      - name: Check generated APK files
+      - name: Build with Gradle and list build directory
         run: |
-          find build -maxdepth 5 -type f -name "*.apk" -ls || true
-          ls -la build/app/outputs/flutter-apk/ 2>/dev/null || true
+          set -e
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --warning-mode=summary
+          cd ..
+          echo "=== APK files under build ==="
+          find build -type f -name "*.apk" -ls 2>/dev/null || true
+          echo "=== APK files under android ==="
+          find android -type f -name "*.apk" -ls 2>/dev/null || true
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: |
+            build/app/outputs/flutter-apk/*.apk
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/**/*.apk
