@@ -60,16 +60,15 @@ jobs:
         run: |
           set -e
           flutter build apk --release --android-skip-build-dependency-validation || true
-          gradle assembleRelease -p android --warning-mode=summary
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
           echo "=== APK files under android ==="
           find android -type f -name "*.apk" -ls 2>/dev/null || true
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: app-release-apk
           path: |
-            build/app/outputs/flutter-apk/*.apk
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/apk/**/*.apk
+            build/**/*.apk
+            android/**/*.apk
