@@ -55,7 +55,13 @@ jobs:
       - name: Build APK and list generated files
         run: |
           set -e
-          flutter build apk --release
+          if ! flutter build apk --release; then
+            echo "=== flutter build apk failed, checking outputs and running gradle diagnostics ==="
+            find build android -maxdepth 6 -type f -name "*.apk" -ls 2>/dev/null || true
+            ls -la build/app/outputs 2>/dev/null || true
+            gradle assembleRelease -p android --stacktrace || true
+            exit 1
+          fi
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
           echo "=== APK files under android ==="
