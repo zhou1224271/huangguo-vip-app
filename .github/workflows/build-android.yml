@@ -22,9 +22,12 @@ jobs:
 
       - name: Generate local.properties
         run: |
+          FLUTTER_BIN="$(which flutter)"
+          FLUTTER_SDK_DIR="$(dirname "$(dirname "$(readlink -f "$FLUTTER_BIN")")")"
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
-          echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
-          echo "sdk.dir=$SDK_DIR" >> android/local.properties
+          mkdir -p android
+          printf "flutter.sdk=%s\nsdk.dir=%s\n" "$FLUTTER_SDK_DIR" "$SDK_DIR" > android/local.properties
+          cat android/local.properties
 
       - run: flutter build apk --release
 
