@@ -20,7 +20,7 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Generate local.properties
+      - name: Generate local.properties and align AGP to 8.6.0
         run: |
           set -e
           FLUTTER_BIN="$(command -v flutter || true)"
@@ -46,12 +46,20 @@ jobs:
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
           mkdir -p android
           printf "flutter.sdk=%s\nsdk.dir=%s\n" "$FLUTTER_SDK_DIR" "$SDK_DIR" > android/local.properties
-          ls -la android/local.properties
+          printf "flutter.sdk=%s\nsdk.dir=%s\n" "$FLUTTER_SDK_DIR" "$SDK_DIR" > local.properties
+
+          if [ -f android/settings.gradle ]; then
+            sed -i -E 's/(id "com\.android\.application" version ")[^"]+(")/\18.6.0\2/g' android/settings.gradle
+            grep -n "com.android.application" android/settings.gradle || true
+          fi
+
+          ls -la local.properties android/local.properties
           cat android/local.properties
 
-      - name: Build with Gradle and list build directory
+      - name: Build APK and list generated files
         run: |
           set -e
+          flutter build apk --release --android-skip-build-dependency-validation || true
           gradle assembleRelease -p android --warning-mode=summary
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
