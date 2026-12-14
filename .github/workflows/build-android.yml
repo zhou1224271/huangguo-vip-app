@@ -54,14 +54,13 @@ jobs:
       - name: Build APK and list generated files
         run: |
           set -e
-          flutter build apk --release --android-skip-build-dependency-validation --stacktrace || true
+          flutter build apk --release --android-skip-build-dependency-validation
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
           echo "=== APK files under android ==="
           find android -type f -name "*.apk" -ls 2>/dev/null || true
 
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: app-release-apk
           path: |
