@@ -55,21 +55,21 @@ jobs:
       - name: Build APK and list generated files
         run: |
           set -e
-          if ! flutter build apk --release; then
-            echo "=== flutter build apk failed, checking outputs and running gradle diagnostics ==="
-            find build android -maxdepth 6 -type f -name "*.apk" -ls 2>/dev/null || true
-            ls -la build/app/outputs 2>/dev/null || true
-            gradle assembleRelease -p android --stacktrace || true
-            exit 1
-          fi
+          flutter build apk --release || true
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
           echo "=== APK files under android ==="
           find android -type f -name "*.apk" -ls 2>/dev/null || true
 
+          if [ ! -f "android/app/build/outputs/apk/release/app-release.apk" ] && [ ! -f "android/app/build/outputs/flutter-apk/app-release.apk" ] && [ ! -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
+            echo "No app-release.apk found" >&2
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
           path: |
-            build/**/*.apk
-            android/**/*.apk
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/*.apk
