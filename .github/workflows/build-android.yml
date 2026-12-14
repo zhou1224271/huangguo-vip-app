@@ -54,17 +54,7 @@ jobs:
       - name: Build APK and list generated files
         run: |
           set -e
-          attempt=1
-          max_attempts=3
-          until flutter build apk --release --android-skip-build-dependency-validation; do
-            if [ "$attempt" -ge "$max_attempts" ]; then
-              echo "flutter build apk failed after $max_attempts attempts" >&2
-              exit 1
-            fi
-            echo "Attempt $attempt failed (possible 429 or transient network error), retrying in 10s..."
-            attempt=$((attempt + 1))
-            sleep 10
-          done
+          flutter build apk --release --android-skip-build-dependency-validation
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
           echo "=== APK files under android ==="
