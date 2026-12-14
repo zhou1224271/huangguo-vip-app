@@ -16,6 +16,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.5'
           channel: 'stable'
 
       - run: flutter pub get
@@ -54,7 +55,7 @@ jobs:
       - name: Build APK and list generated files
         run: |
           set -e
-          flutter build apk --release --android-skip-build-dependency-validation
+          flutter build apk --release
           echo "=== APK files under build ==="
           find build -type f -name "*.apk" -ls 2>/dev/null || true
           echo "=== APK files under android ==="
