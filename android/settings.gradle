@@ -1,5 +1,19 @@
 pluginManagement {
-    def flutterSdkPath = new File("/vol1/@appshare/octop-native/data/.octop/agents/alan/flutter-sdk").getAbsolutePath()
+    def flutterProjectRoot = rootProject.projectDir.parentFile.toPath()
+    def plugins = new Properties()
+    def pluginsFile = new File(flutterProjectRoot.toFile(), ".flutter-plugins")
+    if (pluginsFile.exists()) {
+        pluginsFile.withReader("UTF-8") { reader -> plugins.load(reader) }
+    }
+
+    def localPropertiesFile = new File(flutterProjectRoot.toFile(), "local.properties")
+    def properties = new Properties()
+    assert localPropertiesFile.exists(), "local.properties not found. Run 'flutter pub get' first."
+    localPropertiesFile.withReader("UTF-8") { reader -> properties.load(reader) }
+
+    def flutterSdkPath = properties.getProperty("flutter.sdk")
+    assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
+
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
